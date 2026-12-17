@@ -15,10 +15,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* Same tokens as rooks.rookstudio.net (site/shared/shell.css), fixed values for the current seed (#c75b17). */
+  /* Rook Studio palette: light gray #f5f5f5, fiery terracotta #e55934, pale slate #b8bacf, black, prussian blue #011936.
+     --accent-ink is a deeper/lighter terracotta for small text, which plain terracotta can't carry at 4.5:1. */
   :root {
-    --accent: #ab4500; --bg: #f7f2f0; --panel: #fffdfc; --border: #e8e1dd; --text: #1b1b1f; --muted: #5f5d66;
-    --glow: rgb(199 91 23 / .16); --dot: rgb(120 70 40 / .16);
+    --accent: #e55934; --accent-ink: #a93a1c; --bg: #f5f5f5; --panel: #ffffff; --border: #cfd1d9; --text: #011936; --muted: #4a5468;
+    --glow: rgb(229 89 52 / .16); --dot: rgb(1 25 54 / .14);
     --shadow: 0 1px 2px rgb(30 25 15 / .06), 0 8px 24px -8px rgb(30 25 15 / .12);
     --shadow-hi: 0 2px 4px rgb(30 25 15 / .06), 0 22px 44px -14px rgb(30 25 15 / .26);
     --mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -27,8 +28,8 @@
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --accent: #ff9965; --bg: #150f0c; --panel: #1f1814; --border: #2f2621; --text: #f2edeb; --muted: #b3aaa5;
-      --glow: rgb(255 140 80 / .13); --dot: rgb(255 210 190 / .09);
+    :root { --accent: #e55934; --accent-ink: #ec6a45; --bg: #011936; --panel: #0a2445; --border: #1e3759; --text: #f5f5f5; --muted: #b8bacf;
+      --glow: rgb(229 89 52 / .16); --dot: rgb(184 186 207 / .10);
       --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px -8px rgb(0 0 0 / .5);
       --shadow-hi: 0 2px 4px rgb(0 0 0 / .4), 0 22px 48px -14px rgb(0 0 0 / .75); }
   }
@@ -88,10 +89,15 @@
   a.card:active { transform: scale(.98); transition-duration: .12s; }
   a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  .strip { display: flex; height: 12px; }
-  .strip i { flex: 1; background: var(--b); box-shadow: 1px 0 0 var(--b); transform-origin: top;
+  /* Strip: a battlement (the rook's crenellations) blending terracotta → slate → ink; it ripples on hover. */
+  .strip { display: flex; align-items: flex-start; height: 14px; }
+  .strip i { flex: 1; height: var(--h); background: var(--b); box-shadow: 1px 0 0 var(--b); transform-origin: top;
     animation: drop .5s var(--spring) both; animation-delay: calc(500ms + var(--k) * 45ms); }
   @keyframes drop { from { transform: scaleY(0); } }
+  /* Keep `drop` listed so leaving hover doesn't replay the entrance. */
+  a.card:hover .strip i { animation: drop .5s var(--spring) both, ripple .6s var(--spring);
+    animation-delay: calc(500ms + var(--k) * 45ms), calc(var(--k) * 30ms); }
+  @keyframes ripple { 40% { transform: scaleY(1.7); } }
 
   .body { position: relative; padding: 22px 24px 24px; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font: 500 13px var(--mono); color: var(--muted); }
@@ -100,7 +106,7 @@
   .pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2fa55a; box-shadow: 0 0 0 0 rgb(47 165 90 / .5);
     animation: ping 2.4s ease-out infinite; }
   @keyframes ping { 70%, 100% { box-shadow: 0 0 0 7px rgb(47 165 90 / 0); } }
-  .meta .url { margin-left: auto; color: var(--accent); }
+  .meta .url { margin-left: auto; color: var(--accent-ink); }
 
   .title { display: flex; align-items: center; gap: 14px; margin: 16px 0 8px; }
   .title h2 { margin: 0; font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.1; }
@@ -169,7 +175,7 @@
     <a class="card in" style="--i:6" href="https://rooks.rookstudio.net/">
       <div class="strip" id="strip" aria-hidden="true"></div>
       <div class="body">
-        <div class="meta"><span class="pill">live</span><span>minecraft java 26.x</span><span class="url">rooks.rookstudio.net</span></div>
+        <div class="meta"><span class="pill">live</span><span>minecraft java 26.4</span><span class="url">rooks.rookstudio.net</span></div>
         <div class="title">
           <h2><b>R00K</b>’s</h2>
           <span class="arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -193,11 +199,11 @@
 </div>
 
 <script>
-  // Color strip: the same block colors as R00K's featured card (yellow, red, orange poplar leaves), blended in 16 steps.
-  const c = ['#e08e2b', '#a42e26', '#c75b17'], n = c.length - 1;
-  document.getElementById('strip').innerHTML = Array.from({ length: 16 }, (_, k) => {
-    const t = k / 15 * n, i = Math.min(n - 1, Math.floor(t)), f = Math.round((t - i) * 100);
-    return `<i style="--b:color-mix(in oklab, ${c[i]} ${100 - f}%, ${c[i + 1]});--k:${k}"></i>`;
+  // Color strip: palette blend in 24 steps; var(--text) is prussian blue in light, near-white in dark, so it shows in both.
+  const c = ['var(--accent)', '#b8bacf', 'var(--text)'], n = c.length - 1;
+  document.getElementById('strip').innerHTML = Array.from({ length: 24 }, (_, k) => {
+    const t = k / 23 * n, i = Math.min(n - 1, Math.floor(t)), f = Math.round((t - i) * 100);
+    return `<i style="--b:color-mix(in oklab, ${c[i]} ${100 - f}%, ${c[i + 1]});--k:${k};--h:${k % 2 ? 7 : 14}px"></i>`;
   }).join('');
   // Card spotlight follows the pointer.
   for (const a of document.querySelectorAll('a.card')) a.addEventListener('pointermove', e => {
